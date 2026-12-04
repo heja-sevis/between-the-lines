@@ -141,7 +141,9 @@ export function Note() {
         <p>
           <b>A quick note:</b> MBTI is a scientifically contested model, and this site is not a psychological assessment.
           It's a course project exploring how much personality signal can be read from text. The classifier runs in your
-          browser. To write the explanation, your text is sent once to Google's Gemini; this site does not store it.
+          browser. To write the explanation, your text is sent once to Google's Gemini. Your text is saved only if you
+          tick the "save" box: then your text, the predicted type and the explanation are stored without your name,
+          email or IP address, used only for this course project and deleted when it ends.
         </p>
       </div>
     </section>
