@@ -11,6 +11,7 @@ Doğal Dil İşleme dersi projesi.
 
 ```
 api/explain.js          Gemini'den açıklama alan sunucu fonksiyonu (API anahtarı burada kalır)
+api/feedback.js         "Report a problem" formunu Resend ile e-posta olarak gönderir
 src/App.jsx             Sayfa ve uygulama durumu
 src/components/         Hero (form), Result (sonuç kartı + açıklama), diğer bölümler
 src/worker.js           Modeli arka planda (Web Worker) çalıştırır
@@ -37,8 +38,24 @@ Tarayıcıda `http://localhost:5173` adresini aç.
 | Değişken | Ne işe yarar |
 |---|---|
 | `GEMINI_API_KEY` | Google AI Studio'dan (aistudio.google.com) ücretsiz alınan anahtar. Boşsa açıklama kısmı hata mesajı gösterir, tahmin yine çalışır. |
-| `GEMINI_MODEL` | İsteğe bağlı. Varsayılan `gemini-flash-latest`. |
+| `GEMINI_MODEL` | İsteğe bağlı. Varsayılan `gemini-flash-lite-latest` (yoğunsa otomatik olarak `gemini-flash-latest` denenir). |
 | `VITE_MODEL_ID` | Eğitilen modelin Hugging Face Hub adresi. Hiç yazılmazsa `bellaares/mbti-distilbert-onnx` kullanılır. Boş bırakılırsa (`VITE_MODEL_ID=`) site demo modunda çalışır: sonuçlar rastgeledir ve kartta "Demo mode" etiketi görünür. |
+
+## Sorun bildirme formu (Resend)
+
+Ziyaretçiler sitedeki "Report a problem" / "Let us know" bağlantısıyla mesaj ve ekran görüntüsü gönderebilir.
+E-posta adresin sitede hiçbir yerde görünmez; mesajlar sunucu üzerinden sana iletilir.
+
+1. resend.com'da ücretsiz hesap aç (günde 100, ayda 3.000 e-posta).
+2. **API Keys → Create API Key** ile bir anahtar oluştur.
+3. Vercel → Settings → Environment Variables'a ekle:
+   - `RESEND_API_KEY` = oluşturduğun anahtar
+   - `CONTACT_EMAIL` = Resend hesabını açtığın e-posta adresi
+4. Redeploy et.
+
+Not: Kendi alan adın olmadığı için mesajlar `onboarding@resend.dev` adresinden gelir ve yalnızca Resend
+hesabının e-posta adresine gönderilebilir. Bu form için tam olarak istediğimiz şey bu. İlk mesajlar spam
+klasörüne düşebilir.
 
 ## Yayınlama (Vercel, ücretsiz)
 
