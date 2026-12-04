@@ -47,9 +47,11 @@ claim certainty, and do not invent facts about the writer. Also return 2 to 4 sh
 EXACTLY from the text that support the explanation.`
 
   // If the main model is overloaded (503) or rate-limited (429), fall back to a lighter one.
-  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-flash-latest', 'gemini-flash-lite-latest'])]
+  // Flash-Lite first: it is faster and far less often overloaded than Flash.
+  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-flash-lite-latest', 'gemini-flash-latest'])]
   // The JS SDK defaults to API version v1, where the "-latest" model aliases don't exist.
-  const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' })
+  // It also has no timeout by default, so a stuck request would hang until Vercel kills it.
+  const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta', httpOptions: { timeout: 25000 } })
 
   try {
     let response
