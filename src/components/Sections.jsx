@@ -246,7 +246,7 @@ export function Footer({ onReport }) {
       <div className="container footer-inner">
         <span><b>Between the Lines</b> · A Natural Language Processing Course Project</span>
         <button type="button" className="link-btn" onClick={onReport}>Report a problem</button>
-        <span>By Heja · 2026</span>
+        <span>By H · 2026</span>
       </div>
     </footer>
   )
