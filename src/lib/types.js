@@ -56,3 +56,41 @@ export function buildResult(scores) {
 
 // Shown before the user submits anything (clearly labelled as sample data).
 export const SAMPLE_RESULT = buildResult({ I: 0.72, N: 0.81, T: 0.36, J: 0.42 })
+
+// Four families (by the 2nd and 3rd/4th letters), each with its own colours and symbol.
+export const FAMILIES = {
+  NT: {
+    name: 'Analysts', accent: '#A5BCD6',
+    glyph: 'M24 4 L42 14 L42 34 L24 44 L6 34 L6 14 Z M30 24 A6 6 0 1 1 18 24 A6 6 0 1 1 30 24 Z',
+  },
+  NF: {
+    name: 'Diplomats', accent: '#F9D8E1',
+    glyph: 'M30 24 A12 12 0 1 1 6 24 A12 12 0 1 1 30 24 Z M42 24 A12 12 0 1 1 18 24 A12 12 0 1 1 42 24 Z',
+  },
+  SJ: {
+    name: 'Sentinels', accent: '#EBD9A9',
+    glyph: 'M24 4 L40 10 V24 C40 34 33 41 24 44 C15 41 8 34 8 24 V10 Z M17 24 L22 29 L31 19',
+  },
+  SP: {
+    name: 'Explorers', accent: '#B9DCCF',
+    glyph: 'M42 24 A18 18 0 1 1 6 24 A18 18 0 1 1 42 24 Z M24 10 L28 24 L24 38 L20 24 Z',
+  },
+}
+
+// Each type gets its own shade within its family colour.
+export const TYPE_COLORS = {
+  INTJ: '#1E2A44', INTP: '#24324D', ENTJ: '#2A2A4F', ENTP: '#1F3550',
+  INFJ: '#3F0A2A', INFP: '#4C0220', ENFJ: '#55102A', ENFP: '#4A0F38',
+  ISTJ: '#3B2620', ISFJ: '#4A2E27', ESTJ: '#42291C', ESFJ: '#4F3024',
+  ISTP: '#173533', ISFP: '#1F3B3A', ESTP: '#1B3A2E', ESFP: '#24403A',
+}
+
+export function familyOf(type) {
+  if (type[1] === 'N') return type[2] === 'T' ? 'NT' : 'NF'
+  return type[3] === 'J' ? 'SJ' : 'SP'
+}
+
+export function typeStyle(type) {
+  const fam = FAMILIES[familyOf(type)]
+  return { bg: TYPE_COLORS[type], accent: fam.accent, family: fam.name, glyph: fam.glyph }
+}
