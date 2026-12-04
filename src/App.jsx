@@ -16,6 +16,8 @@ export default function App() {
   const [explanation, setExplanation] = useState({ status: 'idle' })
   const resultRef = useRef(null)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  // Opt-in: a pre-ticked box does not count as consent.
+  const [saveConsent, setSaveConsent] = useState(false)
 
   function tryAgain() {
     document.getElementById('test')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -33,7 +35,9 @@ export default function App() {
       setDemo(demo)
       setStatus('done')
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-      fetchExplanation(r)
+      fetchExplanation(r).then((paragraphs) => {
+        if (saveConsent) saveSubmission(r, scores, demo, paragraphs)
+      })
     } catch (err) {
       console.error(err)
       setStatus('idle')
@@ -64,10 +68,21 @@ export default function App() {
         }
       }
       setExplanation({ status: 'done', paragraphs: data.paragraphs, highlights: data.highlights })
+      return data.paragraphs
     } catch (err) {
       console.error(err)
       setExplanation({ status: 'error', message: 'The explanation is not available right now. Your prediction above is still valid.' })
+      return null
     }
+  }
+
+  // Stores the text, prediction and explanation (only when the visitor opted in).
+  function saveSubmission(r, scores, demo, paragraphs) {
+    fetch('/api/save', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ consent: true, demo, text, type: r.type, scores, explanation: paragraphs }),
+    }).catch((err) => console.error('save failed', err))
   }
 
   return (
@@ -75,7 +90,16 @@ export default function App() {
       <Background />
       <Header />
       <main>
-        <Hero text={text} setText={setText} onSubmit={handleSubmit} status={status} progress={progress} error={error} />
+        <Hero
+          text={text}
+          setText={setText}
+          onSubmit={handleSubmit}
+          status={status}
+          progress={progress}
+          error={error}
+          saveConsent={saveConsent}
+          setSaveConsent={setSaveConsent}
+        />
         <AxesBand />
         <Result
           ref={resultRef}
