@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { AXES, ALL_TYPES, FAMILIES, TYPE_NAMES, TYPE_DESCRIPTIONS, familyOf, typeStyle } from '../lib/types.js'
 
 export function Glyph({ path, size = 28, color = 'currentColor' }) {
@@ -122,40 +123,59 @@ const FAMILY_BLURBS = {
 }
 
 export function Gallery({ myType }) {
+  const [open, setOpen] = useState({})
+
+  // After a prediction, open the family that contains the visitor's type.
+  useEffect(() => {
+    if (myType) setOpen((o) => ({ ...o, [familyOf(myType)]: true }))
+  }, [myType])
+
   return (
     <section id="types" className="container layer gallery">
       <div className="gallery-head">
         <p className="eyebrow">All 16 types</p>
         <h2 className="h2">Four families, sixteen types.</h2>
-        <p>Each type belongs to one of four families, based on its middle letters. Your predicted type is highlighted after you take the test.</p>
+        <p>Each type belongs to one of four families, based on its middle letters. Open a family to see its types. Your predicted type is highlighted after you take the test.</p>
       </div>
-      {FAMILY_ORDER.map((fk) => {
-        const fam = FAMILIES[fk]
-        const types = ALL_TYPES.filter((t) => familyOf(t) === fk)
-        return (
-          <div className="fam" key={fk}>
-            <h3 className="fam-title">
-              <Glyph path={fam.glyph} size={26} color="var(--strong)" />
-              {fam.name} <span style={{ fontFamily: 'var(--sans)', fontSize: 15, fontWeight: 400, color: 'var(--muted)' }}>· {FAMILY_BLURBS[fk]}</span>
-            </h3>
-            <div className="fam-grid">
-              {types.map((t) => {
-                const st = typeStyle(t)
-                const mine = t === myType
-                return (
-                  <article key={t} className={`tcard${mine ? ' mine' : ''}`} style={{ '--card-bg': st.bg, '--card-accent': st.accent }}>
-                    <Glyph path={st.glyph} size={30} color={st.accent} />
-                    <div className="tcard-code">{t}</div>
-                    <div className="tcard-name">{TYPE_NAMES[t]}</div>
-                    <p>{TYPE_DESCRIPTIONS[t]}</p>
-                    {mine && <span className="tcard-you">Your result</span>}
-                  </article>
-                )
-              })}
-            </div>
-          </div>
-        )
-      })}
+      <div className="fam-list">
+        {FAMILY_ORDER.map((fk) => {
+          const fam = FAMILIES[fk]
+          const types = ALL_TYPES.filter((t) => familyOf(t) === fk)
+          const isOpen = !!open[fk]
+          return (
+            <details
+              className="fam"
+              key={fk}
+              open={isOpen}
+              onToggle={(e) => {
+                const now = e.currentTarget.open
+                if (now !== isOpen) setOpen((o) => ({ ...o, [fk]: now }))
+              }}
+            >
+              <summary className="fam-title">
+                <span className="fam-name">{fam.name}</span>
+                <span className="fam-blurb">{FAMILY_BLURBS[fk]}</span>
+                <span className="fam-codes">{types.join(' · ')}</span>
+                <svg className="fam-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 7l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </summary>
+              <div className="fam-grid">
+                {types.map((t) => {
+                  const st = typeStyle(t)
+                  const mine = t === myType
+                  return (
+                    <article key={t} className={`tcard${mine ? ' mine' : ''}`} style={{ '--card-bg': st.bg, '--card-accent': st.accent }}>
+                      <div className="tcard-code">{t}</div>
+                      <div className="tcard-name">{TYPE_NAMES[t]}</div>
+                      <p>{TYPE_DESCRIPTIONS[t]}</p>
+                      {mine && <span className="tcard-you">Your result</span>}
+                    </article>
+                  )
+                })}
+              </div>
+            </details>
+          )
+        })}
+      </div>
     </section>
   )
 }
@@ -210,10 +230,10 @@ export function Note() {
         </svg>
         <p>
           <b>A quick note:</b> MBTI is a scientifically contested model, and this site is not a psychological assessment.
-          It's a course project exploring how much personality signal can be read from text. The classifier runs in your
-          browser. To write the explanation, your text is sent once to Google's Gemini. Your text is saved only if you
-          tick the "save" box: then your text, the predicted type and the explanation are stored without your name,
-          email or IP address, used only for this course project and deleted when it ends.
+          It's a Course Project exploring how much personality signal can be read from text. The classifier runs in your
+          browser. To write the explanation, your text is sent once to Google's Gemini. Unless you untick the "save"
+          box under the form, your text, the predicted type and the explanation are stored without your name, email or
+          IP address, used only for this Course Project and deleted when it ends.
         </p>
       </div>
     </section>
@@ -224,7 +244,7 @@ export function Footer({ onReport }) {
   return (
     <footer className="footer layer">
       <div className="container footer-inner">
-        <span><b>Between the Lines</b> · A Natural Language Processing course project</span>
+        <span><b>Between the Lines</b> · A Natural Language Processing Course Project</span>
         <button type="button" className="link-btn" onClick={onReport}>Report a problem</button>
         <span>By Heja · 2026</span>
       </div>
