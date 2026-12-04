@@ -22,8 +22,8 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('theme', theme) } catch { /* storage unavailable */ }
   }, [theme])
-  // Opt-in: a pre-ticked box does not count as consent.
-  const [saveConsent, setSaveConsent] = useState(false)
+  // Ticked by default (the owner's choice); visitors can untick it before predicting.
+  const [saveConsent, setSaveConsent] = useState(true)
 
   function tryAgain() {
     document.getElementById('test')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
