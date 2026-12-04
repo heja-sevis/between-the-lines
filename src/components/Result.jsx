@@ -1,5 +1,7 @@
 import { forwardRef, useState } from 'react'
 import { drawResultImage } from '../lib/shareImage.js'
+import { typeStyle } from '../lib/types.js'
+import { Glyph } from './Sections.jsx'
 
 // Wraps the phrases the language model quoted in <mark>.
 function highlight(paragraph, phrases) {
@@ -23,6 +25,7 @@ const SAMPLE_EXPLANATION = {
 
 const Result = forwardRef(function Result({ result, isSample, demo, explanation, onTryAgain, onReport }, ref) {
   const exp = isSample ? { status: 'done', ...SAMPLE_EXPLANATION } : explanation
+  const st = typeStyle(result.type)
   const [toast, setToast] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -79,10 +82,11 @@ const Result = forwardRef(function Result({ result, isSample, demo, explanation,
         <h2 className="h2">{isSample ? "Here's what your result card looks like." : 'This is what we read between your lines.'}</h2>
       </div>
 
-      <div className="type-card" key={result.type + (isSample ? '-s' : '')}>
+      <div className="type-card" key={result.type + (isSample ? '-s' : '')} style={{ '--card-bg': st.bg, '--card-accent': st.accent }}>
         <div className="type-top">
           <div>
-            <div className="type-kicker">Predicted type</div>
+            <div className="family"><Glyph path={st.glyph} size={22} color={st.accent} />{st.family}</div>
+            <div className="type-kicker" style={{ marginTop: 14 }}>Predicted type</div>
             <div className="type-code">{result.type}</div>
             <div className="type-name">{result.name}</div>
             <p className="type-desc">{result.description}</p>
@@ -136,7 +140,7 @@ const Result = forwardRef(function Result({ result, isSample, demo, explanation,
       <div className="explain" key={'e-' + result.type + (isSample ? '-s' : '')}>
         <div className="explain-head">
           <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-            <rect x="1" y="1" width="34" height="34" rx="10" fill="#A5BCD6" />
+            <rect x="1" y="1" width="34" height="34" rx="10" fill={st.accent} />
             <path d="M11 13h14M11 18h10M11 23h6" stroke="#231815" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <h3>Why did the model say that?</h3>
