@@ -41,7 +41,7 @@ function blob(ctx, x, y, r, color, alpha) {
   ctx.globalAlpha = 1
 }
 
-export async function drawResultImage(result) {
+export async function drawResultImage(result, host = window.location.host) {
   try {
     await Promise.all([
       document.fonts.load(`700 200px ${SERIF}`),
@@ -101,7 +101,7 @@ export async function drawResultImage(result) {
   descLines.slice(0, 3).forEach((l, i) => ctx.fillText(l, cx + 64, cy + 432 + i * 42))
 
   // Bars
-  let by = cy + 600
+  let by = cy + 580
   for (const a of result.axes) {
     const pct = Math.round(a.confidence * 100)
     ctx.font = `400 28px ${SANS}`
@@ -117,17 +117,28 @@ export async function drawResultImage(result) {
     ctx.fillStyle = a.firstWins ? C.rose : C.cerulean
     const fw = (tw * pct) / 100
     roundRect(ctx, a.firstWins ? tx : tx + tw - fw, ty, fw, 16, 8); ctx.fill()
-    by += 96
+    by += 92
   }
 
-  // Footer
-  ctx.fillStyle = C.soil
-  ctx.font = `400 28px ${SANS}`
-  ctx.fillText(`Find yours at ${window.location.host}`, 72, 1282)
-  ctx.textAlign = 'right'
+  // Disclaimer inside the card, under the bars
+  ctx.fillStyle = C.rose
+  ctx.globalAlpha = 0.75
   ctx.font = `400 22px ${SANS}`
-  ctx.fillText('Just for fun · not a psychological test', W - 72, 1282)
-  ctx.textAlign = 'left'
+  ctx.fillText('Just for fun · not a psychological test', cx + 64, cy + ch - 36)
+  ctx.globalAlpha = 1
+
+  // Footer: "Find yours at" + site address, shrunk to fit if the address is long
+  ctx.fillStyle = C.soil
+  ctx.font = `400 26px ${SANS}`
+  ctx.fillText('Find yours at', 72, 1262)
+  let size = 34
+  ctx.font = `700 ${size}px ${SANS}`
+  while (ctx.measureText(host).width > W - 144 && size > 18) {
+    size -= 1
+    ctx.font = `700 ${size}px ${SANS}`
+  }
+  ctx.fillStyle = C.java
+  ctx.fillText(host, 72, 1306)
 
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
 }
