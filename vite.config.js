@@ -9,7 +9,7 @@ function localApi() {
     configureServer(server) {
       server.middlewares.use('/api', async (req, res, next) => {
         const name = (req.url || '').split('?')[0].replace(/^\//, '')
-        if (!['explain', 'feedback'].includes(name)) return next()
+        if (!['explain', 'feedback', 'save'].includes(name)) return next()
         try {
           const { POST } = await server.ssrLoadModule(`/api/${name}.js`)
           const chunks = []
