@@ -1,4 +1,5 @@
 // Draws a 1080×1350 result card (Instagram portrait size) on a canvas.
+import { typeStyle } from './types.js'
 const C = {
   cream: '#F5EFC6', rose: '#F9D8E1', cerulean: '#A5BCD6', misty: '#ABBDCE',
   cherry: '#4C0220', sceptre: '#4D0E12', soil: '#4A2E27', java: '#231815',
@@ -76,22 +77,29 @@ export async function drawResultImage(result, host = window.location.host) {
   ctx.textBaseline = 'middle'
   ctx.fillText('Between the Lines', 152, 114)
 
-  // Card
+  // Card in the type's own colour, with its family symbol
+  const st = typeStyle(result.type)
   const cx = 72, cy = 200, cw = W - 144, ch = 1000
-  ctx.fillStyle = C.cherry
+  ctx.fillStyle = st.bg
   roundRect(ctx, cx, cy, cw, ch, 48)
   ctx.fill()
 
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = C.rose
+  ctx.save()
+  ctx.translate(cx + cw - 64 - 96, cy + 56)
+  ctx.scale(2, 2)
+  ctx.strokeStyle = st.accent; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  ctx.stroke(new Path2D(st.glyph))
+  ctx.restore()
+  ctx.fillStyle = st.accent
   ctx.font = `700 26px ${SANS}`
-  ctx.fillText('MY PREDICTED TYPE', cx + 64, cy + 96)
+  ctx.fillText(`MY PREDICTED TYPE · ${st.family.toUpperCase()}`, cx + 64, cy + 96)
 
   ctx.fillStyle = C.cream
   ctx.font = `700 210px ${SERIF}`
   ctx.fillText(result.type, cx + 56, cy + 300)
 
-  ctx.fillStyle = C.rose
+  ctx.fillStyle = st.accent
   ctx.font = `600 44px ${SERIF}`
   ctx.fillText(result.name, cx + 64, cy + 372)
 
@@ -114,14 +122,14 @@ export async function drawResultImage(result, host = window.location.host) {
     const tx = cx + 64, tw = cw - 128, ty = by + 20
     ctx.fillStyle = 'rgba(245,239,198,0.18)'
     roundRect(ctx, tx, ty, tw, 16, 8); ctx.fill()
-    ctx.fillStyle = a.firstWins ? C.rose : C.cerulean
+    ctx.fillStyle = st.accent
     const fw = (tw * pct) / 100
     roundRect(ctx, a.firstWins ? tx : tx + tw - fw, ty, fw, 16, 8); ctx.fill()
     by += 92
   }
 
   // Disclaimer inside the card, under the bars
-  ctx.fillStyle = C.rose
+  ctx.fillStyle = st.accent
   ctx.globalAlpha = 0.75
   ctx.font = `400 22px ${SANS}`
   ctx.fillText('Just for fun · not a psychological test', cx + 64, cy + ch - 36)
