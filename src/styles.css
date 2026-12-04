@@ -118,6 +118,12 @@ button { font: inherit; }
 .explain .explain-wait { font-size: 14px; color: var(--soil); margin-bottom: 4px; }
 .skeleton { height: 14px; border-radius: 7px; background: rgba(76,2,32,.12); animation: pulse 1.4s ease-in-out infinite; }
 
+/* Save consent */
+.form label.consent { font-family: var(--sans); font-weight: 400; }
+.form label.consent, .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--soil); cursor: pointer; }
+.consent input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--cherry); flex: none; cursor: pointer; }
+.consent em { font-style: normal; color: var(--soil); opacity: .8; }
+
 /* Prompt hint */
 .chips-hint { font-size: 14px; font-weight: 500; color: var(--cherry); margin-top: -6px; }
 .chips-hint span { font-weight: 400; color: var(--soil); }
