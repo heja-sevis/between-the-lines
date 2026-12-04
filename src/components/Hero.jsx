@@ -1,27 +1,21 @@
-import { useRef, useState } from 'react'
 import { MIN_CHARS } from '../lib/preprocess.js'
 
-const PROMPTS = [
-  "What's your ideal weekend?",
-  'How do you make tough decisions?',
-  'What do you do when plans fall apart?',
+const IDEAS = [
+  'What does your ideal weekend look like?',
+  'How do you usually make a tough decision?',
+  'What do you do when your plans suddenly change?',
+  'What kind of people do you enjoy spending time with?',
+  'How do you recharge after a long day?',
+  'What have you been curious about lately?',
 ]
 
 const DEFAULT_PLACEHOLDER =
   "e.g. On weekends I'd rather stay in with a book. Crowds wear me out, but I love long conversations with close friends…"
 
 export default function Hero({ text, setText, onSubmit, status, progress, error, saveConsent, setSaveConsent }) {
-  const [prompt, setPrompt] = useState(null)
-  const textareaRef = useRef(null)
   const length = text.trim().length
   const busy = status === 'loading'
   const enough = length >= MIN_CHARS
-
-  function pickPrompt(p) {
-    // Clicking the selected prompt again clears it.
-    setPrompt((current) => (current === p ? null : p))
-    textareaRef.current?.focus()
-  }
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -37,7 +31,7 @@ export default function Hero({ text, setText, onSubmit, status, progress, error,
         <p className="eyebrow" style={{ marginBottom: 18 }}>Personality prediction with NLP</p>
         <h1>Your words give you away.</h1>
         <svg className="wave" width="180" height="14" viewBox="0 0 180 14" aria-hidden="true">
-          <path d="M2 7c11-8 22 8 33 0s22-8 33 0 22 8 33 0 22-8 33 0 22 8 33 0" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+          <path d="M2 7c11-8 22 8 33 0s22-8 33 0 22 8 33 0 22-8 33 0 22 8 33 0" fill="none" stroke="var(--strong)" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <p className="lead">
           Write a few paragraphs about yourself. Our model reads the clues in your text to predict your MBTI type, and a
@@ -53,21 +47,24 @@ export default function Hero({ text, setText, onSubmit, status, progress, error,
       <div className="form-wrap">
         <form className="form" onSubmit={handleSubmit}>
           <label htmlFor="entry">Tell us about yourself</label>
-          <p className="chips-hint" id="prompts-hint">Need ideas? Pick a prompt <span>(optional, or just write freely)</span></p>
-          <div className="chips" role="group" aria-labelledby="prompts-hint">
-            {PROMPTS.map((p) => (
-              <button key={p} type="button" className={`chip${prompt === p ? ' active' : ''}`} onClick={() => pickPrompt(p)} aria-pressed={prompt === p}>
-                {p}
-              </button>
-            ))}
-          </div>
+          <details className="inspire">
+            <summary>
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              Need inspiration? <span>(optional)</span>
+            </summary>
+            <div className="inspire-body">
+              You can write about anything. If you're not sure where to start, these might help. No need to answer them:
+              <ul>
+                {IDEAS.map((q) => <li key={q}>{q}</li>)}
+              </ul>
+            </div>
+          </details>
           <textarea
             id="entry"
-            ref={textareaRef}
             rows={7}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={prompt ? `${prompt} Write freely, in English…` : DEFAULT_PLACEHOLDER}
+            placeholder={DEFAULT_PLACEHOLDER}
             aria-describedby="entry-count"
           />
           <div className="form-foot">
