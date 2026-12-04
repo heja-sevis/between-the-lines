@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Hero from './components/Hero.jsx'
 import Result from './components/Result.jsx'
 import Feedback from './components/Feedback.jsx'
-import { Background, Header, AxesBand, Marquee, HowItWorks, Method, Note, Footer } from './components/Sections.jsx'
+import { Background, Header, AxesBand, Marquee, HowItWorks, Gallery, Method, Note, Footer } from './components/Sections.jsx'
 import { classify } from './lib/classifier.js'
 import { buildResult, SAMPLE_RESULT } from './lib/types.js'
 
@@ -16,6 +16,12 @@ export default function App() {
   const [explanation, setExplanation] = useState({ status: 'idle' })
   const resultRef = useRef(null)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('theme', theme) } catch { /* storage unavailable */ }
+  }, [theme])
   // Opt-in: a pre-ticked box does not count as consent.
   const [saveConsent, setSaveConsent] = useState(false)
 
@@ -88,7 +94,7 @@ export default function App() {
   return (
     <div className="page">
       <Background />
-      <Header />
+      <Header theme={theme} onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />
       <main>
         <Hero
           text={text}
@@ -112,6 +118,7 @@ export default function App() {
         />
         <Marquee />
         <HowItWorks />
+        <Gallery myType={result?.type} />
         <Method />
         <Note />
       </main>
