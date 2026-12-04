@@ -1,4 +1,12 @@
-import { AXES, ALL_TYPES } from '../lib/types.js'
+import { AXES, ALL_TYPES, FAMILIES, TYPE_NAMES, TYPE_DESCRIPTIONS, familyOf, typeStyle } from '../lib/types.js'
+
+export function Glyph({ path, size = 28, color = 'currentColor' }) {
+  return (
+    <svg className="glyph" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <path d={path} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 export function Background() {
   return (
@@ -8,14 +16,27 @@ export function Background() {
       <div className="blob blob-3" />
       <div className="blob blob-4" />
       <div className="blob blob-5" />
-      <span className="float-letter" style={{ top: 120, left: '46%', fontSize: 34, color: 'var(--sceptre)', animationDuration: '7s' }}>N</span>
-      <span className="float-letter" style={{ top: 640, left: '6%', fontSize: 46, color: 'var(--cherry)', animationDuration: '9s' }}>J</span>
-      <span className="float-letter" style={{ top: 700, right: '8%', fontSize: 40, color: 'var(--soil)' }}>E</span>
+      <span className="float-letter" style={{ top: 120, left: '46%', fontSize: 34, animationDuration: '7s' }}>N</span>
+      <span className="float-letter" style={{ top: 640, left: '6%', fontSize: 46, animationDuration: '9s' }}>J</span>
+      <span className="float-letter" style={{ top: 700, right: '8%', fontSize: 40 }}>E</span>
     </div>
   )
 }
 
-export function Header() {
+function ThemeToggle({ theme, onToggle }) {
+  const dark = theme === 'dark'
+  return (
+    <button type="button" className="theme-btn" onClick={onToggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
+      {dark ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+      )}
+    </button>
+  )
+}
+
+export function Header({ theme, onToggleTheme }) {
   return (
     <header className="container layer header">
       <a href="#" className="logo">
@@ -27,8 +48,10 @@ export function Header() {
       </a>
       <nav className="nav" aria-label="Main">
         <a href="#how">How it works</a>
+        <a href="#types">Types</a>
         <a href="#method">Method</a>
         <a href="#about">About</a>
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         <a href="#test" className="pill">Take the test</a>
       </nav>
     </header>
@@ -90,6 +113,53 @@ export function HowItWorks() {
   )
 }
 
+const FAMILY_ORDER = ['NT', 'NF', 'SJ', 'SP']
+const FAMILY_BLURBS = {
+  NT: 'Logic, systems and big ideas.',
+  NF: 'Values, meaning and people.',
+  SJ: 'Duty, structure and reliability.',
+  SP: 'Action, freedom and the present moment.',
+}
+
+export function Gallery({ myType }) {
+  return (
+    <section id="types" className="container layer gallery">
+      <div className="gallery-head">
+        <p className="eyebrow">All 16 types</p>
+        <h2 className="h2">Four families, sixteen types.</h2>
+        <p>Each type belongs to one of four families, based on its middle letters. Your predicted type is highlighted after you take the test.</p>
+      </div>
+      {FAMILY_ORDER.map((fk) => {
+        const fam = FAMILIES[fk]
+        const types = ALL_TYPES.filter((t) => familyOf(t) === fk)
+        return (
+          <div className="fam" key={fk}>
+            <h3 className="fam-title">
+              <Glyph path={fam.glyph} size={26} color="var(--strong)" />
+              {fam.name} <span style={{ fontFamily: 'var(--sans)', fontSize: 15, fontWeight: 400, color: 'var(--muted)' }}>· {FAMILY_BLURBS[fk]}</span>
+            </h3>
+            <div className="fam-grid">
+              {types.map((t) => {
+                const st = typeStyle(t)
+                const mine = t === myType
+                return (
+                  <article key={t} className={`tcard${mine ? ' mine' : ''}`} style={{ '--card-bg': st.bg, '--card-accent': st.accent }}>
+                    <Glyph path={st.glyph} size={30} color={st.accent} />
+                    <div className="tcard-code">{t}</div>
+                    <div className="tcard-name">{TYPE_NAMES[t]}</div>
+                    <p>{TYPE_DESCRIPTIONS[t]}</p>
+                    {mine && <span className="tcard-you">Your result</span>}
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
 // Mean macro F1 over the four axes, on the same 100 test users (see notebooks/mbti_training.ipynb).
 const METRICS = { baseline: '0.73', distilbert: '0.68', llm: '0.80' }
 
@@ -107,23 +177,23 @@ export function Method() {
         </p>
       </div>
       <div className="cards">
-        <article className="card" style={{ background: 'var(--rose)' }}>
-          <span className="kicker" style={{ color: 'var(--cherry)' }}>Baseline</span>
+        <article className="card card-1">
+          <span className="kicker">Baseline</span>
           <h3>TF-IDF + Logistic Regression</h3>
-          <p style={{ color: 'var(--soil)' }}>A classic approach built on word frequencies; the reference point for comparison.</p>
+          <p>A classic approach built on word frequencies; the reference point for comparison.</p>
           <div className="metric">Macro F1: <b>{METRICS.baseline}</b></div>
         </article>
-        <article className="card" style={{ background: 'var(--cerulean)' }}>
+        <article className="card card-2">
           <span className="kicker">Fine-tuned</span>
           <h3>DistilBERT</h3>
           <p>A transformer trained with a separate output for each axis; it powers the predictions on this site.</p>
           <div className="metric">Macro F1: <b>{METRICS.distilbert}</b></div>
         </article>
-        <article className="card" style={{ background: 'var(--soil)', color: 'var(--cream)' }}>
-          <span className="kicker" style={{ color: 'var(--rose)' }}>Zero-shot</span>
+        <article className="card card-3">
+          <span className="kicker">Zero-shot</span>
           <h3>Large language model</h3>
           <p>Predicts a type from instructions alone, with no training, and explains its answer.</p>
-          <div className="metric" style={{ borderTopColor: 'rgba(245,239,198,.25)' }}>Macro F1: <b>{METRICS.llm}</b></div>
+          <div className="metric">Macro F1: <b>{METRICS.llm}</b></div>
         </article>
       </div>
     </section>
@@ -134,9 +204,9 @@ export function Note() {
   return (
     <section id="about" className="container layer note">
       <div className="note-box">
-        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style={{ flex: 'none' }}>
-          <circle cx="22" cy="22" r="20" fill="none" stroke="#4C0220" strokeWidth="2.2" />
-          <path d="M22 13v12M22 30v1" stroke="#4C0220" strokeWidth="2.6" strokeLinecap="round" />
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style={{ flex: 'none', color: 'var(--band-strong)' }}>
+          <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <path d="M22 13v12M22 30v1" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
         </svg>
         <p>
           <b>A quick note:</b> MBTI is a scientifically contested model, and this site is not a psychological assessment.
