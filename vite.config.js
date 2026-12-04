@@ -1,18 +1,20 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Runs the Vercel function in api/explain.js during `npm run dev`,
+// Runs the Vercel functions in api/ during `npm run dev`,
 // so the whole site works locally without the Vercel CLI.
 function localApi() {
   return {
     name: 'local-api',
     configureServer(server) {
-      server.middlewares.use('/api/explain', async (req, res) => {
+      server.middlewares.use('/api', async (req, res, next) => {
+        const name = (req.url || '').split('?')[0].replace(/^\//, '')
+        if (!['explain', 'feedback'].includes(name)) return next()
         try {
-          const { POST } = await server.ssrLoadModule('/api/explain.js')
+          const { POST } = await server.ssrLoadModule(`/api/${name}.js`)
           const chunks = []
           for await (const chunk of req) chunks.push(chunk)
-          const request = new Request('http://localhost/api/explain', {
+          const request = new Request(`http://localhost/api/${name}`, {
             method: req.method,
             headers: { 'content-type': req.headers['content-type'] || 'application/json' },
             body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
