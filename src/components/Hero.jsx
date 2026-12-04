@@ -10,7 +10,7 @@ const PROMPTS = [
 const DEFAULT_PLACEHOLDER =
   "e.g. On weekends I'd rather stay in with a book. Crowds wear me out, but I love long conversations with close friends…"
 
-export default function Hero({ text, setText, onSubmit, status, progress, error }) {
+export default function Hero({ text, setText, onSubmit, status, progress, error, saveConsent, setSaveConsent }) {
   const [prompt, setPrompt] = useState(null)
   const textareaRef = useRef(null)
   const length = text.trim().length
@@ -81,6 +81,13 @@ export default function Hero({ text, setText, onSubmit, status, progress, error 
               </svg>
             </button>
           </div>
+          <label className="consent">
+            <input type="checkbox" checked={saveConsent} onChange={(e) => setSaveConsent(e.target.checked)} />
+            <span>
+              Save my text and result anonymously to help improve this course project <em>(optional)</em>.{' '}
+              <a href="#about">What is saved?</a>
+            </span>
+          </label>
           {error && <p className="form-error" role="alert">{error}</p>}
         </form>
         <div className="badge" aria-hidden="true">16 TYPES<br />4 AXES<br />1 TEXT</div>
