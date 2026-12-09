@@ -50,7 +50,7 @@ export function Header({ theme, onToggleTheme }) {
       <nav className="nav" aria-label="Main">
         <a href="#how">How it works</a>
         <a href="#types">Types</a>
-        <a href="#method">Method</a>
+        <a href="#method">Accuracy</a>
         <a href="#about">About</a>
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         <a href="#test" className="pill">Take the test</a>
@@ -180,42 +180,41 @@ export function Gallery({ myType }) {
   )
 }
 
-// Mean macro F1 over the four axes, on the same 100 test users (see notebooks/mbti_training.ipynb).
-const METRICS = { baseline: '0.73', distilbert: '0.68', llm: '0.80' }
-
+// DistilBERT (version 2, with tuned thresholds) on 1,302 test users it never saw.
+// See notebooks/mbti_training_v2.ipynb.
 export function Method() {
   return (
     <section id="method" className="container layer method">
       <div className="method-head">
         <div>
-          <p className="eyebrow">Method</p>
-          <h2 className="h2">Three models, one question.</h2>
+          <p className="eyebrow">Accuracy</p>
+          <h2 className="h2">How often is it right?</h2>
         </div>
         <p>
-          How does a small model fine-tuned on the Kaggle MBTI dataset compare with a large language model that was never
-          trained for the task?
+          A DistilBERT language model, fine-tuned on forum posts from 8,675 people and tested on 1,302 people it had
+          never seen before.
         </p>
       </div>
-      <div className="cards">
-        <article className="card card-1">
-          <span className="kicker">Baseline</span>
-          <h3>TF-IDF + Logistic Regression</h3>
-          <p>A classic approach built on word frequencies; the reference point for comparison.</p>
-          <div className="metric">Macro F1: <b>{METRICS.baseline}</b></div>
-        </article>
+      <div className="cards two">
         <article className="card card-2">
-          <span className="kicker">Fine-tuned</span>
-          <h3>DistilBERT</h3>
-          <p>A transformer trained with a separate output for each axis; it powers the predictions on this site.</p>
-          <div className="metric">Macro F1: <b>{METRICS.distilbert}</b></div>
+          <span className="kicker">Whole type</span>
+          <h3 className="stat">40%</h3>
+          <p>of the time it gets all four letters exactly right.</p>
         </article>
-        <article className="card card-3">
-          <span className="kicker">Zero-shot</span>
-          <h3>Large language model</h3>
-          <p>Predicts a type from instructions alone, with no training, and explains its answer.</p>
-          <div className="metric">Macro F1: <b>{METRICS.llm}</b></div>
+        <article className="card card-1">
+          <span className="kicker">Single letters</span>
+          <h3 className="stat">72–87%</h3>
+          <p>of the time each letter on its own is right.</p>
+          <div className="axis-facts">
+            <span>I/E 79%</span><span>N/S 87%</span><span>T/F 79%</span><span>J/P 72%</span>
+          </div>
         </article>
       </div>
+      <ul className="facts">
+        <li><b>For comparison:</b> always guessing the most common type (INFP) is right 21% of the time, a random pick 6%.</li>
+        <li><b>Longer is better:</b> the more you write, the more clues the model gets.</li>
+        <li><b>Where the explanation comes from:</b> Google's Gemini reads your text and points to the phrases that fit your letters. It writes the explanation; it doesn't pick your type.</li>
+      </ul>
     </section>
   )
 }
@@ -246,7 +245,7 @@ export function Footer({ onReport }) {
       <div className="container footer-inner">
         <span><b>Between the Lines</b> · A Natural Language Processing Course Project</span>
         <button type="button" className="link-btn" onClick={onReport}>Report a problem</button>
-        <span>By H · 2026</span>
+        <span>By Heja · 2026</span>
       </div>
     </footer>
   )
