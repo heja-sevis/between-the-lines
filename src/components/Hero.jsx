@@ -50,7 +50,7 @@ export default function Hero({ text, setText, onSubmit, status, progress, error,
           <details className="inspire">
             <summary>
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Need inspiration?
+              Need inspiration? <span>(optional)</span>
             </summary>
             <div className="inspire-body">
               You can write about anything. If you're not sure where to start, these might help. No need to answer them:
@@ -81,7 +81,7 @@ export default function Hero({ text, setText, onSubmit, status, progress, error,
           <label className="consent">
             <input type="checkbox" checked={saveConsent} onChange={(e) => setSaveConsent(e.target.checked)} />
             <span>
-              Save my text and result anonymously to help improve this Course Project.{' '}
+              Save my text and result anonymously to help improve this course project <em>(optional)</em>.{' '}
               <a href="#about">What is saved?</a>
             </span>
           </label>
