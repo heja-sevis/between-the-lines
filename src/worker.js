@@ -38,6 +38,23 @@ async function getClassifier() {
   return classifierPromise
 }
 
+// Long texts are cut into pieces the size the model was trained on (256 tokens incl. [CLS]/[SEP]),
+// so nothing the visitor wrote is ignored. A tiny last piece is dropped, as in training.
+const CHUNK_TOKENS = 254
+const MIN_CHUNK_TOKENS = 32
+const MAX_CHUNKS = 8
+
+function splitIntoChunks(tokenizer, text) {
+  const ids = tokenizer.encode(text, { add_special_tokens: false })
+  if (ids.length <= CHUNK_TOKENS) return [text]
+  const pieces = []
+  for (let i = 0; i < ids.length && pieces.length < MAX_CHUNKS; i += CHUNK_TOKENS) {
+    pieces.push(ids.slice(i, i + CHUNK_TOKENS))
+  }
+  const kept = pieces.filter((p) => p.length >= MIN_CHUNK_TOKENS)
+  return (kept.length ? kept : pieces.slice(0, 1)).map((p) => tokenizer.decode(p))
+}
+
 // Demo mode (no trained model yet): stable pseudo-random scores from the text.
 function demoScores(text) {
   let h = 2166136261
@@ -55,10 +72,18 @@ self.onmessage = async ({ data }) => {
       return
     }
     const classifier = await getClassifier()
-    const output = await classifier(text, { top_k: null })
-    const list = Array.isArray(output[0]) ? output[0] : output
-    const scores = Object.fromEntries(list.map((o) => [o.label, o.score]))
-    self.postMessage({ id, type: 'result', scores, demo: false })
+    const chunks = splitIntoChunks(classifier.tokenizer, text)
+    // Score each chunk, then average the probabilities (as in the notebook's user-level test).
+    const sums = {}
+    for (const chunk of chunks) {
+      const output = await classifier(chunk, { top_k: null })
+      const list = Array.isArray(output[0]) ? output[0] : output
+      for (const o of list) sums[o.label] = (sums[o.label] || 0) + o.score
+    }
+    const scores = Object.fromEntries(Object.entries(sums).map(([k, v]) => [k, v / chunks.length]))
+    // Per-axis decision thresholds tuned in the notebook (saved in the model's config.json).
+    const thresholds = classifier.model?.config?.mbti_thresholds || null
+    self.postMessage({ id, type: 'result', scores, thresholds, chunks: chunks.length, demo: false })
   } catch (err) {
     self.postMessage({ id, type: 'error', message: String(err?.message || err) })
   }
