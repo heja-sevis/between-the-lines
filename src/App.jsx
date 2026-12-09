@@ -35,8 +35,8 @@ export default function App() {
     setError(null)
     setProgress(null)
     try {
-      const { scores, demo } = await classify(text, setProgress)
-      const r = buildResult(scores)
+      const { scores, thresholds, demo } = await classify(text, setProgress)
+      const r = buildResult(scores, thresholds)
       setResult(r)
       setDemo(demo)
       setStatus('done')
