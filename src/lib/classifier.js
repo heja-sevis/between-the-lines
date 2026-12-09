@@ -16,7 +16,7 @@ function getWorker() {
       const job = pending.get(data.id)
       if (!job) return
       pending.delete(data.id)
-      if (data.type === 'result') job.resolve({ scores: data.scores, demo: data.demo })
+      if (data.type === 'result') job.resolve({ scores: data.scores, thresholds: data.thresholds, demo: data.demo })
       else job.reject(new Error(data.message))
     }
   }
