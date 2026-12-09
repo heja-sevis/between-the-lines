@@ -36,10 +36,19 @@ export const TYPE_DESCRIPTIONS = {
 
 export const ALL_TYPES = Object.keys(TYPE_NAMES)
 
+// Rescales p so that the axis threshold t sits at 50%: the shown percentage
+// then always agrees with the chosen letter.
+function rescale(p, t) {
+  if (!(t > 0 && t < 1)) return p
+  return p >= t ? 0.5 + (0.5 * (p - t)) / (1 - t) : (0.5 * p) / t
+}
+
 // scores: { I: 0.72, N: 0.81, T: 0.36, J: 0.42 } -> type + per-axis details
-export function buildResult(scores) {
+// thresholds (optional): per-axis decision thresholds tuned on validation data.
+export function buildResult(scores, thresholds = null) {
   const axes = AXES.map((axis) => {
-    const p = Number(scores[axis.first] ?? 0.5)
+    const raw = Number(scores[axis.first] ?? 0.5)
+    const p = rescale(raw, Number(thresholds?.[axis.first] ?? 0.5))
     const firstWins = p >= 0.5
     return {
       ...axis,
